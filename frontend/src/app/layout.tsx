@@ -1,18 +1,24 @@
-import type { Metadata } from "next";
-import { IBM_Plex_Sans } from "next/font/google";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
-const plex = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-plex" });
-
 export const metadata: Metadata = {
-  title: "Hippo – Écoconception des parcours de soins",
-  description: "Assistant d'écoconception des parcours de soins : impact carbone, alternatives sourcées, plan d'action HAS.",
+  title: { default: "Hippo", template: "%s · Hippo" },
+  description: "Écoconception des parcours de soins",
+  // application interne : jamais indexée
+  robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
+  referrer: "same-origin",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#2B4C7E",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr">
-      <body className={plex.variable}>{children}</body>
+      <body>{children}</body>
     </html>
   );
 }

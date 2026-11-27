@@ -31,6 +31,8 @@ services:
     environment:
       DATABASE_URL: postgresql://hippo:${HIPPO_DB_PASSWORD:-hippo}@db:5432/hippo
       HIPPO_CORS_ORIGINS: http://localhost:3000
+      # Avec un jeton, l'API n'accepte que les appels de l'interface (qui, elle, authentifie les soignants).
+      HIPPO_API_TOKEN: ${HIPPO_API_TOKEN:-}
     volumes:
       - ./corpus:/app/corpus      # corpus et index restent sur le poste (licences)
     ports:
@@ -62,11 +64,18 @@ services:
   frontend:
     build:
       context: ./frontend
-      args:
-        HIPPO_API_URL: http://backend:8000
     restart: unless-stopped
+    environment:
+      HIPPO_API_URL: http://backend:8000
+      HIPPO_API_TOKEN: ${HIPPO_API_TOKEN:-}
+      HIPPO_SESSION_SECRET: ${HIPPO_SESSION_SECRET:?Definir HIPPO_SESSION_SECRET dans le fichier .env a la racine (voir README)}
+      HIPPO_USERS_FILE: /app/config/users.json
+      # Servi en http://localhost : mettre "true" derrière un relais HTTPS (cookie Secure, HSTS).
+      HIPPO_HTTPS: "false"
+    volumes:
+      - ./frontend/config:/app/config:ro   # comptes : npm run utilisateur (dans frontend/)
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"   # poste local uniquement ; pour le réseau, passer par un relais HTTPS
     depends_on:
       backend:
         condition: service_healthy

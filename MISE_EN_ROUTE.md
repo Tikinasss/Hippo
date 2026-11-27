@@ -54,7 +54,7 @@ Ce fichier sert de liste de contrôle pour faire vivre le prototype. Une case co
 - [x] Lint et build sans erreur
 - [x] Interface lancée : `npm run dev`, puis http://localhost:3000
 - [x] Scénario de démonstration : bouton « Charger le scénario de démo » dans le menu de gauche
-- [x] Décisions signées (« Vous êtes ») et partagées entre les postes
+- [x] Décisions signées (nom du compte connecté) et partagées entre les postes
 - [x] Onglet Données locales : saisie des valeurs du service, historique, retour à l'hypothèse
 
 ### Assistant IA

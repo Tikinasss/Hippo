@@ -19,7 +19,7 @@ Liste de contrôle du lancement et des données à réunir : [MISE_EN_ROUTE.md](
 | Assistant | LLM avec appel d'outils : calcul, alternatives, sources, fiche action | `backend/hippo/assistant/` |
 | Stockage | Équipes, décisions et valeurs locales (journaux datés et signés), conversations : PostgreSQL + pgvector, ou fichier JSON sans Docker | `backend/hippo/store/` |
 | API | FastAPI, relie interface, moteur, stockage et assistant | `backend/hippo/api/` |
-| Interface | Next.js, écrans issus des maquettes | `frontend/` |
+| Interface | Next.js 16, écrans issus des maquettes, connexion et sessions, seule porte d'entrée vers l'API ([détails](frontend/README.md)) | `frontend/` |
 
 ## Démarrage avec Docker (recommandé)
 
@@ -27,10 +27,12 @@ Prérequis : Docker Desktop. Une seule commande lance la base PostgreSQL (avec p
 
 ```bash
 cp backend/.env.example backend/.env    # puis y mettre la clé du modèle (voir plus bas)
+cp .env.example .env                    # puis y mettre HIPPO_SESSION_SECRET et HIPPO_API_TOKEN (valeurs aléatoires)
+cd frontend && npm install && npm run utilisateur -- --identifiant prenom.nom --nom "Dr Prénom Nom" --equipe demo && cd ..
 docker compose up --build
 ```
 
-- Interface : http://localhost:3000 (démo : http://localhost:3000/?equipe=demo)
+- Interface : http://localhost:3000 (connexion avec le compte créé ci-dessus ; chaque compte est rattaché à une équipe)
 - API et documentation : http://localhost:8000/docs
 - État du service (stockage, recherche, modèle) : http://localhost:8000/api/sante
 
@@ -62,6 +64,8 @@ Sans `DATABASE_URL`, les décisions et les valeurs locales sont enregistrées da
 # 4. Interface (dans un autre terminal ; relaie /api vers le backend, réglable avec HIPPO_API_URL)
 cd frontend
 npm install
+cp .env.example .env.local   # HIPPO_SESSION_SECRET ; HIPPO_API_TOKEN identique à celui de backend/.env
+npm run utilisateur -- --identifiant prenom.nom --nom "Dr Prénom Nom" --equipe demo
 npm run dev        # http://localhost:3000
 ```
 
@@ -69,8 +73,8 @@ Tests de la base PostgreSQL : `HIPPO_TEST_DATABASE_URL=postgresql://hippo:hippo@
 
 ## Équipes, décisions et données locales
 
-- **Équipe** : un établissement et un service (`?equipe=chu-lyon` dans l'URL). L'équipe `demo` est créée automatiquement ; d'autres se créent avec `POST /api/equipes`.
-- **Décisions** : retenir une option ou la mettre en discussion est enregistré au nom de la personne (champ « Vous êtes » en haut de l'écran) et partagé par toute l'équipe. L'historique complet est dans l'onglet Plan d'action.
+- **Équipe** : un établissement et un service. Chaque compte de l'interface est rattaché à une équipe (`--equipe` de `npm run utilisateur`) et ne voit qu'elle. L'équipe `demo` est créée automatiquement ; d'autres se créent avec `POST /api/equipes`.
+- **Décisions** : retenir une option ou la mettre en discussion est enregistré au nom du compte connecté et partagé par toute l'équipe. L'historique complet est dans Rapports.
 - **Données locales** : l'onglet du même nom remplace une hypothèse (distance, énergie du bloc…) par la valeur réelle du service, avec son origine. Le calcul, la part d'hypothèses et la fiche HAS en tiennent compte aussitôt. On peut revenir à l'hypothèse ; l'historique reste.
 - **Conversations** de l'assistant : enregistrées, elles survivent à un redémarrage de l'API.
 
@@ -96,6 +100,7 @@ http://localhost:8000/api/sante indique le fournisseur et le modèle utilisés.
 | `HIPPO_LLM_PROVIDER` | Forcer un fournisseur | détecté |
 | `HIPPO_EFFORT` | Effort de réflexion, Claude uniquement (`low`, `medium`, `high`) | `medium` |
 | `HIPPO_CORS_ORIGINS` | Origines autorisées pour l'interface | `http://localhost:3000` |
+| `HIPPO_API_TOKEN` | Jeton partagé avec l'interface : sans lui, l'API refuse tout appel (sauf `/api/sante`) | aucun (API ouverte) |
 | `DATABASE_URL` | Base PostgreSQL (fournie par Docker Compose) | fichier `backend/var/hippo.json` |
 | `HIPPO_EMBED_PROVIDER` | Embeddings pour la recherche par le sens (`gemini`, `ollama`, `openai_compatible`, `aucun`) | `gemini` si `GEMINI_API_KEY`, sinon `aucun` |
 | `HIPPO_EQUIPE_ETABLISSEMENT`, `HIPPO_EQUIPE_SERVICE` | Nom de l'équipe par défaut | CHU de démonstration, Chirurgie ambulatoire |

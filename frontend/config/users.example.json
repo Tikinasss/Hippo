@@ -1,0 +1,11 @@
+{
+  "utilisateurs": [
+    {
+      "identifiant": "c.morel",
+      "nom": "Dr C. Morel",
+      "equipe": "demo",
+      "motDePasse": "scrypt:32768:8:1:<sel>:<empreinte>  (créé par : npm run utilisateur)",
+      "actif": true
+    }
+  ]
+}
