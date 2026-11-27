@@ -8,13 +8,14 @@ l'équipe par défaut (« demo ») qui est utilisée.
 """
 from __future__ import annotations
 
+import hmac
 import os
 
 import anthropic
 import openai
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field, ValidationError
 
 from ..action_plan import construire_fiche, rendre_html
@@ -33,6 +34,23 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def verifier_jeton_interne(request: Request, call_next):
+    """Si HIPPO_API_TOKEN est défini, seule l'interface (qui connaît le jeton) peut appeler l'API.
+
+    L'interface authentifie les soignants puis appelle l'API côté serveur, en fixant l'équipe et l'auteur
+    d'après la session : sans ce jeton, n'importe qui joignant le port de l'API pourrait décider au nom d'autrui.
+    /api/sante reste ouvert pour les sondes de santé.
+    """
+    jeton = os.environ.get("HIPPO_API_TOKEN", "")
+    chemin = request.url.path
+    if jeton and chemin.startswith("/api/") and chemin != "/api/sante":
+        fourni = request.headers.get("x-hippo-token", "")
+        if not hmac.compare_digest(fourni.encode(), jeton.encode()):
+            return JSONResponse({"detail": "Accès réservé à l'interface Hippo."}, status_code=401)
+    return await call_next(request)
 
 DEFAUT = EQUIPE_DEFAUT.id
 _stockage: Stockage | None = None

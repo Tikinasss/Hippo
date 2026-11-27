@@ -114,3 +114,12 @@ def test_fiche_au_nom_de_l_equipe():
     client.post("/api/equipes", json={"id": "chu-nantes", "etablissement": "CHU de Nantes", "service": "UCA"})
     r = client.get("/api/fiche", params={"equipe": "chu-nantes"})
     assert "CHU de Nantes" in r.text
+
+
+def test_jeton_interne(monkeypatch):
+    """Avec HIPPO_API_TOKEN, l'API refuse les appels sans le bon jeton (sauf la sonde de santé)."""
+    monkeypatch.setenv("HIPPO_API_TOKEN", "x" * 40)
+    assert client.get("/api/parcours").status_code == 401
+    assert client.get("/api/parcours", headers={"X-Hippo-Token": "mauvais"}).status_code == 401
+    assert client.get("/api/parcours", headers={"X-Hippo-Token": "x" * 40}).status_code == 200
+    assert client.get("/api/sante").status_code == 200
