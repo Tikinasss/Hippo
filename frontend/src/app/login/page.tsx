@@ -29,7 +29,17 @@ export default async function PageConnexion({ searchParams }: Props) {
           <LogoHippo clair />
           <span>Hippo – Connexion</span>
         </div>
-        <div className="window__body">
+        <FormulaireConnexion
+          suivant={suivant}
+          dureeSession={config().HIPPO_SESSION_TTL_HOURS}
+          contactAcces={config().HIPPO_CONTACT_ACCES}
+          note={
+            <p className="note">
+              ⓘ Accès réservé aux équipes autorisées de l&apos;établissement. Hippo travaille sur des parcours types :
+              ne saisissez aucune donnée de patient.
+            </p>
+          }
+        >
           <div className="window__brand">
             <LogoHippo taille={36} />
             <div>
@@ -48,16 +58,7 @@ export default async function PageConnexion({ searchParams }: Props) {
               --identifiant prenom.nom --nom &quot;Dr Prénom Nom&quot; --equipe demo
             </p>
           )}
-          <FormulaireConnexion suivant={suivant} />
-          <p className="note">
-            ⓘ Accès réservé aux équipes autorisées de l&apos;établissement. Hippo travaille sur des parcours types :
-            ne saisissez aucune donnée de patient.
-          </p>
-        </div>
-        <div className="window__status">
-          <span>Prêt</span>
-          <span>Session limitée à {config().HIPPO_SESSION_TTL_HOURS} h</span>
-        </div>
+        </FormulaireConnexion>
       </div>
       <p className="login-foot">Hippo · prototype AI for Health · l&apos;IA propose, l&apos;équipe soignante décide</p>
     </div>

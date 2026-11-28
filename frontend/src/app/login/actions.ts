@@ -10,7 +10,8 @@ import { dureeSessionSecondes, nomCookie, optionsCookie, optionsEffacement, sign
 import { trouverUtilisateur } from "@/lib/auth/users";
 import { config } from "@/lib/config";
 
-export type EtatConnexion = { erreur?: string; identifiant?: string };
+/** `code` alimente la barre d'état de la fenêtre ; `erreur` est le message montré à l'utilisateur. */
+export type EtatConnexion = { erreur?: string; code?: "incomplet" | "refuse" | "bloque"; identifiant?: string };
 
 const ERREUR_GENERIQUE = "Identifiant ou mot de passe incorrect.";
 
@@ -41,7 +42,7 @@ export async function seConnecter(_: EtatConnexion, form: FormData): Promise<Eta
   });
   if (!r.success) {
     const identifiant = typeof form.get("identifiant") === "string" ? String(form.get("identifiant")).slice(0, 64) : "";
-    return { erreur: "Saisissez votre identifiant et votre mot de passe.", identifiant };
+    return { erreur: "Saisissez votre identifiant et votre mot de passe.", code: "incomplet", identifiant };
   }
   const { identifiant, motDePasse, suivant } = r.data;
   const ip = adresseClient(await headers());
@@ -49,7 +50,7 @@ export async function seConnecter(_: EtatConnexion, form: FormData): Promise<Eta
   const attente = attenteAvantEssai(identifiant, ip);
   if (attente > 0) {
     journal("auth.connexion.bloquee", { identifiant, ip });
-    return { erreur: `Trop de tentatives. Réessayez dans ${Math.ceil(attente / 60)} min.`, identifiant };
+    return { erreur: `Trop de tentatives. Réessayez dans ${Math.ceil(attente / 60)} min.`, code: "bloque", identifiant };
   }
 
   const u = await trouverUtilisateur(identifiant);
@@ -58,7 +59,7 @@ export async function seConnecter(_: EtatConnexion, form: FormData): Promise<Eta
   if (!u || !u.actif || !valide) {
     noterEchec(identifiant, ip);
     journal("auth.connexion.echec", { identifiant, ip });
-    return { erreur: ERREUR_GENERIQUE, identifiant };
+    return { erreur: ERREUR_GENERIQUE, code: "refuse", identifiant };
   }
 
   noterSucces(identifiant);

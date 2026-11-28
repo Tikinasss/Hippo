@@ -1008,6 +1008,18 @@ select.field {
 .window__status span + span {
   border-left: 1px solid var(--border);
 }
+.window__status-maj {
+  color: var(--badge-text);
+  font-weight: 600;
+}
+.hint-maj {
+  justify-self: start;
+  padding: 1px 8px;
+  border: 1px solid var(--badge-border);
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  font-size: 12px;
+}
 .login-grid {
   display: grid;
   grid-template-columns: 120px minmax(0, 1fr);

@@ -20,6 +20,8 @@ const schema = z.object({
   HIPPO_SESSION_TTL_HOURS: z.preprocess(vide, z.coerce.number().int().min(1).max(24).default(8)),
   /** Fichier des comptes (identifiant, nom, équipe, empreinte du mot de passe). */
   HIPPO_USERS_FILE: z.preprocess(vide, z.string().default("config/users.json")),
+  /** Adresse à qui demander un compte, proposée par « Demander un accès… » sur la page de connexion. Facultative. */
+  HIPPO_CONTACT_ACCES: z.preprocess(vide, z.email().optional()),
   /** "true" quand l'application est servie en HTTPS : cookie Secure + préfixe __Host-, HSTS, upgrade-insecure-requests. */
   HIPPO_HTTPS: z.preprocess(vide, z.enum(["true", "false"]).optional()),
   /** "true" seulement derrière un relais de confiance qui écrit X-Forwarded-For (sinon l'en-tête est falsifiable). */
