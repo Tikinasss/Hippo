@@ -5,6 +5,7 @@ import { Arborescence, BarreEtat, BarreMenus, BarreOutils } from "@/components/s
 import { exigerSession } from "@/lib/auth/dal";
 import { lireEtat, lireParcours } from "@/lib/api/hippo";
 import { dateDuJour } from "@/lib/format";
+import "./cadre-mobile.css";
 
 export const metadata: Metadata = { title: "Écoconception des parcours de soins" };
 
@@ -28,10 +29,10 @@ export default async function CadreApplication({ children }: { children: React.R
       <header className="titlebar">
         <span className="titlebar__brand">
           <LogoHippo clair />
-          Hippo – Écoconception des parcours de soins
+          Hippo<span className="titlebar__sub"> – Écoconception des parcours de soins</span>
         </span>
         <div className="titlebar__right">
-          <span>
+          <span className="titlebar__who">
             {etablissement} · {service} · {session.nom}
           </span>
           <form action={seDeconnecter}>

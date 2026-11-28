@@ -1,0 +1,152 @@
+/*
+ * Cadre de l'application sur tablette en portrait et sur téléphone.
+ * Chargé après globals.css ; les sélecteurs sont préfixés par .app pour l'emporter quel que soit l'ordre des feuilles.
+ */
+
+.app .sidebar__toggle {
+  display: none;
+}
+
+/* ---------- Moins de 900 px : tablette en portrait, téléphone ---------- */
+
+@media (max-width: 900px) {
+  /* Arborescence au-dessus du contenu, repliée derrière un bouton. */
+  .app .workspace {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+  .app .sidebar {
+    flex: none;
+    padding: 0;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .app .sidebar__toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    font: inherit;
+    font-weight: 700;
+    color: var(--text);
+    text-align: left;
+    background: var(--sidebar);
+    border: none;
+    cursor: pointer;
+  }
+  .app .sidebar__toggle:hover {
+    background: #e4ebf3;
+  }
+  .app .sidebar__body {
+    display: none;
+    padding-bottom: 8px;
+  }
+  .app .sidebar.is-open .sidebar__body {
+    display: block;
+  }
+  .app .tree a,
+  .app .tree span {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .app .main {
+    flex: 1 1 auto;
+    padding: 8px;
+  }
+
+  /* Menus et barre d'outils sur une seule ligne, qui défile horizontalement. */
+  .app .menubar,
+  .app .toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .app .menubar a {
+    flex: none;
+    white-space: nowrap;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .app .toolbar {
+    padding: 2px 4px;
+  }
+  .app .tool {
+    flex: none;
+    flex-direction: row;
+    gap: 6px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Moins de 600 px : téléphone ---------- */
+
+@media (max-width: 600px) {
+  /* Le service et le nom restent visibles dans la barre d'état. */
+  .app .titlebar__sub,
+  .app .titlebar__who {
+    display: none;
+  }
+  .app .panel {
+    padding: 10px;
+  }
+  .app .tabs {
+    padding: 0;
+  }
+  .app .tab {
+    padding: 8px 10px;
+  }
+
+  /* Tableaux en cartes : une carte par ligne, chaque cellule précédée du titre de sa colonne. */
+  .app .grid--cartes {
+    min-width: 0;
+  }
+  .app .grid--cartes thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .app .grid--cartes tbody,
+  .app .grid--cartes tr {
+    display: block;
+  }
+  .app .grid--cartes tr {
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .app .grid--cartes td {
+    display: block;
+    position: relative;
+    min-height: 32px;
+    padding-left: 112px;
+    border: none;
+    border-bottom: 1px solid var(--divider);
+    text-align: left;
+    white-space: normal;
+  }
+  .app .grid--cartes td:last-child {
+    border-bottom: none;
+  }
+  .app .grid--cartes td::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 8px;
+    top: 6px;
+    width: 96px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .app .grid--cartes td:not([data-label]) {
+    padding-left: 8px;
+  }
+  .app .grid--cartes td:not([data-label])::before {
+    content: none;
+  }
+}

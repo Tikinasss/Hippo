@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useSelectedLayoutSegments } from "next/navigation";
+import { usePathname, useSelectedLayoutSegments } from "next/navigation";
+import { useState } from "react";
 import {
   IconeAnalyser,
   IconeAssistant,
@@ -112,53 +113,70 @@ export function Arborescence({
   const e = useEcran();
   const p = parcours ? `/parcours/${parcours.id}` : null;
   const dansParcours = e === "description" || e === "analyse" || e === "comparaison";
+  // Sur petit écran, l'arborescence est repliée derrière un bouton. Elle se referme d'elle-même au changement de
+  // page : on retient la page sur laquelle elle a été ouverte, sans effet ni écouteur.
+  const chemin = usePathname();
+  const [ouverteSur, setOuverteSur] = useState<string | null>(null);
+  const ouverte = ouverteSur === chemin;
   return (
-    <nav aria-label="Arborescence des parcours" className="sidebar no-print">
-      <p className="sidebar__title">Parcours du service</p>
-      <ul className="tree">
-        <li>
-          <span>▾ {service}</span>
-        </li>
-        {parcours && p ? (
+    <nav aria-label="Arborescence des parcours" className={`sidebar no-print${ouverte ? " is-open" : ""}`}>
+      <button
+        type="button"
+        className="sidebar__toggle"
+        aria-expanded={ouverte}
+        aria-controls="arborescence"
+        onClick={() => setOuverteSur(ouverte ? null : chemin)}
+      >
+        <span aria-hidden="true">{ouverte ? "▾" : "▸"}</span>
+        Parcours et bibliothèque
+      </button>
+      <div id="arborescence" className="sidebar__body">
+        <p className="sidebar__title">Parcours du service</p>
+        <ul className="tree">
           <li>
-            <Link className="indent" href={`${p}/description`} aria-current={courant(dansParcours)}>
-              {parcours.titre}
+            <span>▾ {service}</span>
+          </li>
+          {parcours && p ? (
+            <li>
+              <Link className="indent" href={`${p}/description`} aria-current={courant(dansParcours)}>
+                {parcours.titre}
+              </Link>
+            </li>
+          ) : (
+            <li>
+              <span className="indent muted">Parcours indisponible</span>
+            </li>
+          )}
+          <li>
+            <span className="indent muted">Autres parcours : bientôt</span>
+          </li>
+        </ul>
+        <p className="sidebar__title">Bibliothèque</p>
+        <ul className="tree">
+          {p && (
+            <>
+              <li>
+                <Link href={`${p}/analyse#alternatives`}>Alternatives proposées</Link>
+              </li>
+              <li>
+                <Link href={`${p}/donnees`} aria-current={courant(e === "donnees")}>
+                  Données locales du service
+                </Link>
+              </li>
+              <li>
+                <Link href={`${p}/rapports`} aria-current={courant(e === "rapports")}>
+                  Fiche action et historique
+                </Link>
+              </li>
+            </>
+          )}
+          <li>
+            <Link href="/bibliotheque/sources" aria-current={courant(e === "sources")}>
+              Sources et références
             </Link>
           </li>
-        ) : (
-          <li>
-            <span className="indent muted">Parcours indisponible</span>
-          </li>
-        )}
-        <li>
-          <span className="indent muted">Autres parcours : bientôt</span>
-        </li>
-      </ul>
-      <p className="sidebar__title">Bibliothèque</p>
-      <ul className="tree">
-        {p && (
-          <>
-            <li>
-              <Link href={`${p}/analyse#alternatives`}>Alternatives proposées</Link>
-            </li>
-            <li>
-              <Link href={`${p}/donnees`} aria-current={courant(e === "donnees")}>
-                Données locales du service
-              </Link>
-            </li>
-            <li>
-              <Link href={`${p}/rapports`} aria-current={courant(e === "rapports")}>
-                Fiche action et historique
-              </Link>
-            </li>
-          </>
-        )}
-        <li>
-          <Link href="/bibliotheque/sources" aria-current={courant(e === "sources")}>
-            Sources et références
-          </Link>
-        </li>
-      </ul>
+        </ul>
+      </div>
     </nav>
   );
 }

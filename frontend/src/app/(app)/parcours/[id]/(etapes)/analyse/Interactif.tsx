@@ -127,7 +127,7 @@ export function TableAlternatives({
           </p>
         )}
         <div className="table-wrap">
-          <table className="grid grid--860">
+          <table className="grid grid--860 grid--cartes">
             <thead>
               <tr>
                 <th scope="col">Étape</th>
@@ -145,8 +145,8 @@ export function TableAlternatives({
                 const statut = optimistes[a.id] ?? "aucune";
                 return (
                   <tr key={a.id} className={a.id === selection ? "is-selected" : undefined}>
-                    <td>{a.etapeLibelle}</td>
-                    <td>
+                    <td data-label="Étape">{a.etapeLibelle}</td>
+                    <td data-label="Alternative">
                       <button
                         type="button"
                         className="linklike"
@@ -158,12 +158,14 @@ export function TableAlternatives({
                       </button>
                       {a.sous_titre && <span className="sub">{a.sous_titre}</span>}
                     </td>
-                    <td className="num t-good t-strong">−{kg(a.gain_kgco2e.central)}</td>
-                    <td>{a.sources[0]?.citation ?? "—"}</td>
-                    <td className={a.statut === "validee" ? "t-good" : "t-warn"}>
+                    <td data-label="Gain estimé" className="num t-good t-strong">
+                      −{kg(a.gain_kgco2e.central)}
+                    </td>
+                    <td data-label="Source">{a.sources[0]?.citation ?? "—"}</td>
+                    <td data-label="Statut" className={a.statut === "validee" ? "t-good" : "t-warn"}>
                       {a.statut === "validee" ? "✔ Validée" : "⚠ À discuter"}
                     </td>
-                    <td className="cell-tight">
+                    <td data-label="Décision" className="cell-tight">
                       <label htmlFor={`dec-${a.id}`} className="visually-hidden">
                         Décision pour « {a.titre} »
                       </label>
@@ -186,7 +188,7 @@ export function TableAlternatives({
               })}
               {sansAlternative.length > 0 && (
                 <tr>
-                  <td>{sansAlternative.map((s) => s.split(" – ")[0]).join(", ")}</td>
+                  <td data-label="Étapes">{sansAlternative.map((s) => s.split(" – ")[0]).join(", ")}</td>
                   <td colSpan={5} className="t-muted">
                     Aucune alternative proposée pour : {sansAlternative.join(" ; ")}.
                   </td>
