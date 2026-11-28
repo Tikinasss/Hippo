@@ -1,0 +1,12 @@
+/* Fond de la page de connexion : couloir d'hôpital (couloir.svg, généré par scripts/couloir-connexion.py) sous un voile clair. */
+.login-desk {
+  background:
+    linear-gradient(rgba(214, 219, 225, 0.35), rgba(214, 219, 225, 0.35)),
+    url("./couloir.svg") center / cover no-repeat,
+    #d6dbe1;
+}
+.login-desk .login-foot {
+  padding: 2px 8px;
+  color: #333333;
+  background: rgba(214, 219, 225, 0.92);
+}
